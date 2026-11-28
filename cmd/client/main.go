@@ -23,8 +23,8 @@ func main() {
 // run does all the work and returns an error, so main can exit non-zero.
 // os.Exit skips defers, so conn.Close() has to live inside run, not main.
 func run() error {
-	addr := flag.String("addr", "127.0.0.1:6379", "fastkv server address")
-	flag.Parse()
+	addr := flag.String("addr", "127.0.0.1:6379", "fastkv server address") // pointer to the add 
+	flag.Parse() // reads the cl args and fills in every registered flag
 
 	req, err := parseArgs(flag.Args())
 	if err != nil {
@@ -60,7 +60,7 @@ func run() error {
 	return printResponse(req.Op, resp)
 }
 
-// parseArgs turns terminal arguments like ["set", "name", "Alice"] into a Request.
+//  turns terminal arguments like ["set", "name", "Alice"] into a Request.
 func parseArgs(args []string) (protocol.Request, error) {
 	if len(args) == 0 {
 		return protocol.Request{}, errors.New("usage: client [-addr host:port] SET key value | GET key | DELETE key")

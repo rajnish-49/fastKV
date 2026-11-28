@@ -1,8 +1,8 @@
 # Storage benchmarks
 
-These benchmarks time the store as it is now: one map and one `sync.RWMutex`.
-The results are saved in `benchmarks/baseline-single-map.txt`. After adding
-sharding, the same benchmarks are run again and the results are compared.
+These benchmarks compare the original single-map store with the current
+32-shard store. The saved results are in [singleMap.txt](singleMap.txt) and
+[sharded.txt](sharded.txt).
 
 ## What is measured
 
@@ -20,16 +20,27 @@ From the project root, in PowerShell:
 
 ```powershell
 go test ./storage -run '^$' -bench '^BenchmarkStore' -benchmem '-benchtime=200ms' -count=5 '-cpu=1,4,16' |
-    Tee-Object -FilePath benchmarks/baseline-single-map.txt
+    Tee-Object -FilePath benchmarks/new-run.txt
 ```
 
-Each case runs 5 times, with 1, 4 and 16 goroutines. Don't use `-race` here,
-because it slows everything down and skews the numbers.
+Each case runs five times with `GOMAXPROCS` set to 1, 4, and 16. The parallel
+benchmarks use that many worker goroutines; the sequential benchmarks use one.
+Don't use `-race` here because it slows everything down and skews the numbers.
 
-## Comparing after sharding
+## Saved results
 
-After adding sharding, run the same command but save the output to
-`benchmarks/sharded.txt`. Keep the baseline file so both are available.
+For the parallel workload with 4,096 keys and 16 workers, the median of five
+runs was:
+
+| Operation | Single map | 32 shards |
+| --- | ---: | ---: |
+| Get | 50.06 ns/op | 14.03 ns/op |
+| Set | 129.4 ns/op | 28.58 ns/op |
+| Mixed | 144.3 ns/op | 31.33 ns/op |
+
+These are storage-only results from the recorded machine, not TCP request
+times. The results can differ with the workload and hardware. Reproducing the
+single-map result requires the original single-map version of the store.
 
 Compare rows that have the same name, including the ending like `-4` or `-16`:
 

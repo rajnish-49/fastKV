@@ -19,29 +19,29 @@ func prepareBenchmarkStore(b *testing.B, keyCount int) (*Store, []string) {
 		keys[i] = fmt.Sprintf("key-%08d", i)
 		store.Set(keys[i], benchmarkValue)
 	}
-	b.ReportAllocs()
+	b.ReportAllocs() // include the memory allocation measurements 
 	return store, keys
 }
 
 func BenchmarkStoreGet(b *testing.B) {
 	store, keys := prepareBenchmarkStore(b, benchmarkKeyCount)
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for i := 0; i < b.N; i++ { // go chooses b.N automatically  
 		if _, found := store.Get(keys[i%len(keys)]); !found {
 			b.Fatal("benchmark key is missing")
 		}
 	}
 }
 
-func BenchmarkStoreSet(b *testing.B) {
+func BenchmarkStoreSet(b *testing.B) { // how quickly store updates existing keys 
 	store, keys := prepareBenchmarkStore(b, benchmarkKeyCount)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		store.Set(keys[i%len(keys)], benchmarkValue)
+		store.Set(keys[i%len(keys)], benchmarkValue) // already exists so each call overwrites an existing value - though writes the same thing 
 	}
 }
 
-// Each ten operations contain nine reads and one write. One reported operation
+// mixture of read and write 90% get and 10% set. One reported operation
 // is one store method call, rather than an entire read/write batch.
 func BenchmarkStoreMixed(b *testing.B) {
 	store, keys := prepareBenchmarkStore(b, benchmarkKeyCount)
